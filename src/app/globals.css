@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+:root {
+  color-scheme: dark;
+  --background: #0b0d14;
+  --foreground: #f8fafc;
+
+  --arcade-bg: 11 13 20;
+  --arcade-surface: 18 22 34;
+  --arcade-card: 24 29 45;
+  --arcade-border: 37 46 71;
+  --arcade-muted: 100 116 139;
+
+  --cogaan-gold: #f5b800;
+  --neon-cyan: #06b6d4;
+  --neon-violet: #8b5cf6;
+}
+
+:root:not(.dark) {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #172033;
+
+  --arcade-bg: 248 250 252;
+  --arcade-surface: 241 245 249;
+  --arcade-card: 255 255 255;
+  --arcade-border: 203 213 225;
+  --arcade-muted: 71 85 105;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Light mode: improve contrast without fading entire components */
+:root:not(.dark) .text-white {
+  color: #172033;
+}
+
+:root:not(.dark) .text-slate-100,
+:root:not(.dark) .text-slate-200,
+:root:not(.dark) .text-slate-300 {
+  color: #334155;
+}
+
+:root:not(.dark) .text-slate-400,
+:root:not(.dark) .text-slate-500,
+:root:not(.dark) .text-slate-600 {
+  color: #64748b;
+}
+
+/* Keep decorative scanlines subtle rather than washing out the content */
+:root:not(.dark) .crt-scanlines {
+  background: none;
+}
+
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle CRT scanline effect on retro cards */
+.crt-scanlines {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.25) 50%
+  ),
+  linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+}
+
+/* Arcade glowing borders and buttons */
+.arcade-border-gold {
+  border: 1px solid rgba(245, 184, 0, 0.4);
+  box-shadow: 0 0 15px -3px rgba(245, 184, 0, 0.2);
+}
+
+.arcade-border-cyan {
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  box-shadow: 0 0 15px -3px rgba(6, 182, 212, 0.2);
+}
+
+.arcade-border-violet {
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  box-shadow: 0 0 15px -3px rgba(139, 92, 246, 0.2);
+}
+
+/* Pixel badge styling matching the Retro 2.0 poster */
+.pixel-badge {
+  font-family: monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+/* Custom scrollbar for data tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0d14;
+}
+::-webkit-scrollbar-thumb {
+  background: #252e47;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f5b800;
+}
