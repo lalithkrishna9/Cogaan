@@ -19,44 +19,13 @@ async function api(url, body, method = body ? 'POST' : 'GET') {
 addEventListener('unhandledrejection', e => say(e.reason.message));
 
 // ========================================================
-// Shared visual fx — ambience, loading skeletons, feedback
+// Shared fx: loading placeholders, and the "score saved" cue.
+// Tactile button press + row flash are handled in CSS alone.
 // ========================================================
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Ambient gold glow + grain, once per page
-document.body.insertAdjacentHTML('afterbegin',
-  '<div class="fx-bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="grain"></div></div><div class="cursor-glow" aria-hidden="true"></div>');
-
-// Soft light that follows the cursor (desktop only, off-screen by default)
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reducedMotion.matches) {
-  const glow = $('.cursor-glow');
-  let raf;
-  addEventListener('pointermove', e => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      glow.style.setProperty('--cx', e.clientX + 'px');
-      glow.style.setProperty('--cy', e.clientY + 'px');
-      glow.classList.add('on');
-    });
-  }, { passive: true });
-  addEventListener('pointerleave', () => glow.classList.remove('on'));
-}
-
-// Click ripple on every button / .cta
-addEventListener('pointerdown', e => {
-  if (reducedMotion.matches) return;
-  const b = e.target.closest('button,.cta');
-  if (!b) return;
-  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
-  const s = document.createElement('span');
-  s.className = 'ripple';
-  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-  b.appendChild(s);
-  setTimeout(() => s.remove(), 650);
-});
-
 // Animate a number from its current textContent up to `to`
-function countUp(el, to, ms = 700) {
+function countUp(el, to, ms = 600) {
   if (!el) return;
   to = Number(to) || 0;
   if (reducedMotion.matches) { el.textContent = to.toLocaleString('en-IN'); return; }
@@ -68,27 +37,28 @@ function countUp(el, to, ms = 700) {
   })(start);
 }
 
-// Shimmering loading placeholders
+// Old-TV-scanline loading placeholders
 const skeletonRows = (n = 4) => Array.from({ length: n }, () => '<div class="skel skel-row"></div>').join('');
 const skeletonBoard = (n = 6) => '<div class="skel skel-podium"></div>' + skeletonRows(n);
 const skeletonCards = (n = 3) => `<div class="cards">${Array.from({ length: n }, () => '<div class="skel skel-card"></div>').join('')}</div>`;
 
-// Gold confetti burst + drawn checkmark + floating "+N" label — the "transaction" moment
+// "+N" pixel score popup, a drawn tick and a few square gold pixels —
+// the one moment that confirms a score actually landed.
 function celebrate(x, y, label) {
   if (reducedMotion.matches) return;
   const wrap = document.createElement('div');
   wrap.className = 'fx-pop';
   wrap.style.cssText = `left:${x}px;top:${y}px`;
-  wrap.innerHTML = '<svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>' + (label ? `<span class="plus">${esc(label)}</span>` : '');
+  wrap.innerHTML = '<svg class="tick" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22"/><path d="M14 27l8 8 16-17"/></svg>' + (label ? `<span class="plus">${esc(label)}</span>` : '');
   document.body.appendChild(wrap);
-  const colors = ['#f2b824', '#ffe27a', '#b17d12', '#ffd666', '#caa154'];
-  for (let i = 0; i < 18; i++) {
+  const colors = ['#f4b728', '#ffde7a', '#c08a3e'];
+  for (let i = 0; i < 14; i++) {
     const c = document.createElement('i');
     c.className = 'confetti-bit';
-    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 100;
-    c.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 40}px;--rot:${(Math.random() * 2 - 1) * 400}deg`;
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 80;
+    c.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px`;
     document.body.appendChild(c);
-    setTimeout(() => c.remove(), 1000);
+    setTimeout(() => c.remove(), 800);
   }
-  setTimeout(() => wrap.remove(), 1200);
+  setTimeout(() => wrap.remove(), 1050);
 }

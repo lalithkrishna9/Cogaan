@@ -11,24 +11,23 @@ async function events() {
   const [top, ...rest] = await api('/events');
   if (!top) return $('#view').innerHTML = '<h1>Events</h1>' + empty('No events yet. Check back soon.');
   const art = esc(top.poster || 'logo.png');
-  $('#view').innerHTML = `<section class="hero"><img class="glow" src="${art}" alt=""><img class="art" src="${art}" alt="${esc(top.name)} poster"><div><h1>${esc(top.name)}</h1><p>${meta(top)}</p><a class="cta" href="?e=${esc(top.slug)}">View leaderboard</a></div></section>` +
-    (rest.length ? `<h2>More events</h2><div class="cards">${rest.map((e, i) => `<a class="card" style="--i:${i}" href="?e=${esc(e.slug)}"><img src="${esc(e.poster || 'logo.png')}" alt=""><b>${esc(e.name)}</b><span>${meta(e)}</span></a>`).join('')}</div>` : '');
+  $('#view').innerHTML = `<section class="hero"><img class="art" src="${art}" alt="${esc(top.name)} poster"><div><h1>${esc(top.name)}</h1><p>${meta(top)}</p><a class="cta" href="?e=${esc(top.slug)}">View leaderboard</a></div></section>` +
+    (rest.length ? `<h2>More events</h2><div class="cards">${rest.map(e => `<a class="card" href="?e=${esc(e.slug)}"><img src="${esc(e.poster || 'logo.png')}" alt=""><b>${esc(e.name)}</b><span>${meta(e)}</span></a>`).join('')}</div>` : '');
 }
 function draw() {
   const { event, rows, frozen } = data, q = $('#q').value.trim().toLowerCase(), me = pinned();
   $('h1').textContent = event.name;
   $('#state').textContent = frozen ? 'Standings are frozen until the prizes are announced.' : 'Live. Tap your name below to keep your rank in view.';
   $('#state').className = frozen ? '' : 'live';
-  const max = rows[0]?.total_points || 1;
   const at = rows.findIndex(r => r.university_roll_number === me), mine = rows[at];
   const above = mine && rows.slice(0, at).reverse().find(r => r.total_points > mine.total_points);
   const meWasHidden = $('#me').hidden;
   $('#me').hidden = !mine || !event.results_published;
-  if (mine) $('#me').innerHTML = `<span class="num">${mine.rank}</span><span class="who">Your rank<small>${above ? `${above.total_points - mine.total_points} points behind ${esc(above.full_name)}` : 'You are in the lead'}</small></span><span class="num">${mine.total_points}</span>`;
+  if (mine) $('#me').innerHTML = `<span class="num">${mine.rank}</span><span class="who"><span class="line"><span class="name">Your rank</span><span class="leader"></span><span class="num">${mine.total_points}</span></span><small>${above ? `${above.total_points - mine.total_points} points behind ${esc(above.full_name)}` : 'You are in the lead'}</small></span>`;
   const found = q ? rows.filter(r => `${r.full_name} ${r.university_roll_number}`.toLowerCase().includes(q)) : rows.slice(3);
   $('#list').innerHTML = !event.results_published ? empty('Results are hidden for now.') : !rows.length ? empty('No players yet.') :
     (q ? '' : `<ol class="podium">${rows.slice(0, 3).map(r => `<li data-roll="${esc(r.university_roll_number)}"><span class="medal">${initials(r.full_name)}</span><b>${esc(r.full_name)}</b><span class="num">${r.total_points}</span><i>${r.rank}</i></li>`).join('')}</ol>`) +
-    `<ol class="board">${found.map(r => { const own = r.university_roll_number === me; return `<li><button class="row${own ? ' mine' : ''}" aria-pressed="${own}" data-roll="${esc(r.university_roll_number)}" style="--w:${100 * r.total_points / max}%"><span class="num">${r.rank}</span><span class="medal">${initials(r.full_name)}</span><span class="who">${esc(r.full_name)}<small>${esc(r.university_roll_number)}, games played: ${r.games_played}</small></span><span class="num">${r.total_points}</span></button></li>`; }).join('')}</ol>` +
+    `<ol class="board">${found.map(r => { const own = r.university_roll_number === me; return `<li><button class="row${own ? ' mine' : ''}" aria-pressed="${own}" data-roll="${esc(r.university_roll_number)}"><span class="num">${r.rank}</span><span class="medal">${initials(r.full_name)}</span><span class="who"><span class="line"><span class="name">${esc(r.full_name)}</span><span class="leader"></span><span class="num">${r.total_points}</span></span><small>${esc(r.university_roll_number)}, games played: ${r.games_played}</small></span></button></li>`; }).join('')}</ol>` +
     (q && !found.length ? empty('No player matches that name or roll number.') : '');
 
   // flash anything whose points changed since the last tick
