@@ -1,4 +1,4 @@
-let events, id, tab = 0;
+let events, id, tab = 0, firstLoad = true;
 function login() {
   $('#view').innerHTML = '<h1>Admin</h1><form><input name="pin" type="password" inputmode="numeric" placeholder="Admin PIN" required><button>Log in</button></form>';
   $('form').onsubmit = async e => { e.preventDefault(); await api('/admin/login', { pin: e.target.pin.value }); say(''); load(); };
@@ -8,6 +8,7 @@ const form = (path, fields, text) => `<form data-p="${path}">${fields}<button>${
 const field = (n, p) => `<input name="${n}" placeholder="${p}">`;
 const row = (a, b) => `<div class="row"><span>${a}</span><span>${b}</span></div>`;
 async function load() {
+  if (firstLoad) { firstLoad = false; $('#view').innerHTML = '<h1>Control room</h1>' + skeletonRows(4); }
   try { events = await api('/admin/events'); } catch (e) { if (e.status === 401) return login(); throw e; }
   const ev = events.find(e => e.id === id) || events[0]; id = ev?.id;
   let html = `<h1>Control room</h1><select id="ev">${events.map(e => `<option value="${e.id}" ${e.id === id ? 'selected' : ''}>${esc(e.name)}</option>`)}</select>` + form('/events', field('name', 'New event name'), 'Create event');
