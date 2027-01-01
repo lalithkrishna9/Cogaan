@@ -26,19 +26,23 @@ async function load() {
   try { ctx = await api('/volunteer/context'); } catch (e) { if (e.status === 401) return login(); throw e; }
   const label = p => `${p.full_name} (${p.university_roll_number})`;
   $('#view').innerHTML = `<h1>Hi ${esc(ctx.name)}</h1><form><input name="player" list="pl" placeholder="Search player or roll number" required><datalist id="pl">${ctx.players.map(p => `<option value="${esc(label(p))}">`).join('')}</datalist>
-  <select name="game_id">${ctx.games.map(g => `<option value="${g.id}">${esc(g.name)}</option>`)}</select><input name="value" type="number" inputmode="numeric" min="0" placeholder="Score or points" required><button>Save score</button></form><h2>Your entries</h2>` +
+  <fieldset class="chips"><legend>Game</legend>${ctx.games.map(g => `<label><input type="radio" name="game_id" value="${g.id}" ${ctx.games.length === 1 || localStorage.getItem('game') === g.id ? 'checked' : ''} required><span>${esc(g.name)}</span></label>`).join('') || 'No game is open for scoring.'}</fieldset><input name="value" type="number" inputmode="numeric" min="0" placeholder="Score or points" required><button>Save score</button></form><h2>Your entries</h2>` +
   ctx.mine.map(s => `<div class="row"><span>${esc(s.players.full_name)}, ${esc(s.games.name)}: <b>${s.awarded_points}</b> ${s.status === 'accepted' ? '' : esc(s.status)} ${s.flag_note ? '(flagged)' : ''}</span>${s.status === 'accepted' ? `<span><button data-id="${s.id}" data-a="undo">Undo</button> <button data-id="${s.id}" data-a="flag">Flag</button></span>` : ''}</div>`).join('');
   $('form').onsubmit = async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)), p = ctx.players.find(p => label(p) === f.player);
     if (!p) return say('Pick a player from the list');
-    if (!confirm(`Save ${f.value} for ${p.full_name}?`)) return;
+    if (!f.game_id) return say('No game is open for scoring');
+    const form = e.target;
+    if (!await ask(`Save ${f.value} for ${p.full_name}?`, [], 'Save score')) return;
+    localStorage.setItem('game', f.game_id);
     keep([...queue(), { ...f, player_id: p.id, who: p.full_name, key: crypto.randomUUID() }]);
-    e.target.reset(); await flush(); load();
+    form.reset(); await flush(); load();
   };
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
-    const note = b.dataset.a === 'flag' ? prompt('What is wrong?') : '';
-    if (note === null) return;
+    const r = b.dataset.a === 'flag' ? await ask('What is wrong?', [['note', 'Note for the admin']], 'Send flag') : {};
+    if (!r) return;
+    const note = r.note;
     await api(`/volunteer/scores/${b.dataset.id}/${b.dataset.a}`, { note }); load();
   });
 }

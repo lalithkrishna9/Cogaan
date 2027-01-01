@@ -4,7 +4,11 @@ const app = express();
 app.use(express.json({ limit: '3mb' }));
 app.use(express.static(path.join(__dirname, '../public')));
 let client;
-const db = () => client ||= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+const db = () => {
+  const url = process.env.SUPABASE_URL?.trim(), key = process.env.SUPABASE_SECRET_KEY?.trim();
+  if (!url || !key) fail(503, 'Server setup: SUPABASE_URL or SUPABASE_SECRET_KEY is missing');
+  return client ||= createClient(url, key, { auth: { persistSession: false } });
+};
 const run = async p => { const { data, error } = await p; if (error) throw error; return data; };
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 const audit = (event_id, actor_role, action_type, entity_type, entity_id, new_values) =>
@@ -111,7 +115,7 @@ app.use('/api/volunteer', vol);
 
 // Admin
 app.post('/api/admin/login', async (req, res) => {
-  await guarded(`admin:${req.headers['x-forwarded-for'] || req.ip}`, () => matches(req.body.pin, process.env.ADMIN_PIN_HASH));
+  await guarded(`admin:${req.headers['x-forwarded-for'] || req.ip}`, () => matches(req.body.pin, process.env.ADMIN_PIN_HASH?.trim().replace(/^["']|["']$/g, '')));
   setCookie(res, 'adm', {}); res.json({ ok: true });
 });
 const adm = express.Router();
@@ -236,6 +240,7 @@ adm.patch('/events/:e/:kind/:id', async (req, res) => {
 app.use('/api/admin', adm);
 app.use((err, req, res, next) => {
   if (!err.status) console.error(err);
+  if (['42703', '42P01', 'PGRST204', 'PGRST205'].includes(err.code)) return res.status(503).json({ error: 'The database is out of date. Run upgrade.sql in Supabase.' });
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Something went wrong. Check the server log.' });
 });
 module.exports = app;

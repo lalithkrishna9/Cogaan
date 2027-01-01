@@ -8,3 +8,5 @@ alter table login_attempts enable row level security;
 grant all on login_attempts to service_role;
 alter table events add column if not exists archived boolean not null default false, add column if not exists frozen_board jsonb;
 alter table volunteers add column if not exists game_ids uuid[];
+
+notify pgrst, 'reload schema';
